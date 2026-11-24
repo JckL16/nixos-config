@@ -13,6 +13,9 @@
 
   networking.hostName = "nixos-rugged";
 
+  # TODO: temporary DNS override
+  networking.nameservers = [ "10.80.74.88" ];
+
   # TPM2 LUKS unlock (see docs/installation.md for one-time enrolment)
   tpm2Unlock.enable = true;
 
@@ -40,6 +43,26 @@
   # Firewall rules for spotify to be able to cast to google devices
   networking.firewall.allowedTCPPorts = [ 57621 9090 1337 ];
   networking.firewall.allowedUDPPorts = [ 5353 ];
+
+  # Access to the nixos-pxe admin network (10.10.0.0/24) on enp0s20f0u1u2.
+  # Untagged/native — the nixos-pxe project dropped VLAN tagging for this
+  # network (bare-metal PXE firmware doesn't send 802.1Q-tagged frames by
+  # default, so a tag-only bridge port silently drops PXE DHCP broadcasts
+  # regardless of switch config). See ~/Documents/nixos-pxe/README.md.
+  networking.networkmanager.ensureProfiles.profiles = {
+    admin = {
+      connection = {
+        id = "admin";
+        type = "ethernet";
+        interface-name = "enp0s20f0u1u2";
+      };
+      ipv4 = {
+        method = "manual";
+        address1 = "10.10.0.3/24";
+      };
+      ipv6.method = "disabled";
+    };
+  };
 
   nixpkgs.config.permittedInsecurePackages = [
     "ventoy-1.1.12"
