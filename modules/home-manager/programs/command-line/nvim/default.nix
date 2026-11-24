@@ -100,6 +100,10 @@ in
           command = "setlocal wrap linebreak";
         }
         {
+          event = [ "BufWritePost" "BufReadPost" "InsertLeave" ];
+          callback.__raw = "function() require('lint').try_lint() end";
+        }
+        {
           event = "VimEnter";
           callback.__raw = ''
             function(data)
@@ -139,6 +143,15 @@ in
         tree-sitter
         nodejs
         texlivePkg
+        nixfmt
+        stylua
+        black
+        shfmt
+        prettier
+        ruff
+        eslint_d
+        shellcheck
+        hadolint
       ];
 
       extraConfigLua = ''
@@ -353,7 +366,7 @@ in
         { mode = "n"; key = "<leader>cR"; action.__raw = "vim.lsp.buf.references"; options.desc = "References"; }
         { mode = "n"; key = "<leader>ck"; action.__raw = "vim.lsp.buf.hover"; options.desc = "Hover documentation"; }
         { mode = "n"; key = "<leader>cs"; action.__raw = "vim.lsp.buf.signature_help"; options.desc = "Signature help"; }
-        { mode = "n"; key = "<leader>cf"; action.__raw = "function() vim.lsp.buf.format({ async = true }) end"; options.desc = "Format buffer"; }
+        { mode = "n"; key = "<leader>cf"; action.__raw = "function() require('conform').format({ async = true, lsp_format = 'fallback' }) end"; options.desc = "Format buffer"; }
         { mode = "n"; key = "<leader>cb"; action.__raw = "function() _G.run_bear_here() end"; options.desc = "Run bear -- make here"; }
         { mode = "n"; key = "[d"; action.__raw = "vim.diagnostic.goto_prev"; options.desc = "Previous diagnostic"; }
         { mode = "n"; key = "]d"; action.__raw = "vim.diagnostic.goto_next"; options.desc = "Next diagnostic"; }
@@ -387,6 +400,13 @@ in
         { mode = "n"; key = "<leader>h4"; action.__raw = ''function() require("harpoon"):list():select(4) end''; options.desc = "File 4"; }
         { mode = "n"; key = "<leader>hp"; action.__raw = ''function() require("harpoon"):list():prev() end''; options.desc = "Previous file"; }
         { mode = "n"; key = "<leader>hn"; action.__raw = ''function() require("harpoon"):list():next() end''; options.desc = "Next file"; }
+
+        { mode = [ "x" "o" ]; key = "af"; action.__raw = ''function() require("nvim-treesitter-textobjects.select").select_textobject("@function.outer", "textobjects") end''; options.desc = "Outer function"; }
+        { mode = [ "x" "o" ]; key = "if"; action.__raw = ''function() require("nvim-treesitter-textobjects.select").select_textobject("@function.inner", "textobjects") end''; options.desc = "Inner function"; }
+        { mode = [ "x" "o" ]; key = "ac"; action.__raw = ''function() require("nvim-treesitter-textobjects.select").select_textobject("@class.outer", "textobjects") end''; options.desc = "Outer class"; }
+        { mode = [ "x" "o" ]; key = "ic"; action.__raw = ''function() require("nvim-treesitter-textobjects.select").select_textobject("@class.inner", "textobjects") end''; options.desc = "Inner class"; }
+        { mode = [ "x" "o" ]; key = "aa"; action.__raw = ''function() require("nvim-treesitter-textobjects.select").select_textobject("@parameter.outer", "textobjects") end''; options.desc = "Outer argument"; }
+        { mode = [ "x" "o" ]; key = "ia"; action.__raw = ''function() require("nvim-treesitter-textobjects.select").select_textobject("@parameter.inner", "textobjects") end''; options.desc = "Inner argument"; }
       ];
 
       plugins = {
@@ -769,6 +789,58 @@ in
         };
 
         lsp-signature.enable = true;
+
+        conform-nvim = {
+          enable = true;
+          settings = {
+            formatters_by_ft = {
+              nix = [ "nixfmt" ];
+              lua = [ "stylua" ];
+              python = [ "black" ];
+              sh = [ "shfmt" ];
+              json = [ "prettier" ];
+              yaml = [ "prettier" ];
+              markdown = [ "prettier" ];
+            };
+            format_on_save = {
+              lsp_format = "fallback";
+              timeout_ms = 2000;
+            };
+          };
+        };
+
+        lint = {
+          enable = true;
+          lintersByFt = {
+            python = [ "ruff" ];
+            javascript = [ "eslint_d" ];
+            typescript = [ "eslint_d" ];
+            sh = [ "shellcheck" ];
+            dockerfile = [ "hadolint" ];
+          };
+        };
+
+        treesitter-textobjects = {
+          enable = true;
+          settings = {
+            enable = true;
+            lookahead = true;
+          };
+        };
+
+        illuminate = {
+          enable = true;
+          autoLoad = true;
+          settings = {
+            delay = 200;
+            providers = [ "lsp" "treesitter" "regex" ];
+          };
+        };
+
+        render-markdown = {
+          enable = true;
+          autoLoad = true;
+        };
       };
     };
 
