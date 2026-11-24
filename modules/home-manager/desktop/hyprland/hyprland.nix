@@ -200,7 +200,7 @@ in {
           ", XF86AudioMicMute, exec, swayosd-client --input-volume mute-toggle"
 
           ", Print, exec, grim ~/Pictures/Screenshots/$(date +'%Y%m%d_%H%M%S').png && notify-send 'Screenshot' 'Full screen saved to ~/Pictures/Screenshots/'"
-          "$mod SHIFT, S, exec, grim -g \"$(slurp)\" - | wl-copy && notify-send 'Screenshot' 'Region copied to clipboard'"
+          "$mod SHIFT, S, exec, grim -g \"$(slurp)\" - | swappy -f -"
           "$mod, Print, exec, grim -g \"$(slurp)\" ~/Pictures/Screenshots/$(date +'%Y%m%d_%H%M%S').png && notify-send 'Screenshot' 'Region saved to ~/Pictures/Screenshots/'"
 
           "$mod, P, exec, hyprpicker -a && notify-send 'Color Picker' 'Color copied to clipboard'"
@@ -312,6 +312,7 @@ in {
       nwg-displays
       grim
       slurp
+      swappy
       hyprpicker
       wl-clipboard
       brightnessctl
@@ -397,6 +398,14 @@ in {
     xdg.configFile."autostart/nm-applet.desktop".text = ''
       [Desktop Entry]
       Hidden=true
+    '';
+
+    xdg.configFile."swappy/config".text = ''
+      [Default]
+      save_dir=$HOME/Pictures/Screenshots
+      save_filename_format=%Y%m%d_%H%M%S.png
+      auto_save=true
+      early_exit=true
     '';
   };
 }
