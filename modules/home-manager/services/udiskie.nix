@@ -2,9 +2,9 @@
 
   services.udiskie = {
     enable = true;
-    automount = true;
+    automount = false;
     notify = true;
 
-    tray = "never";
+    tray = "always";
   };
 }
