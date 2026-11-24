@@ -6,6 +6,7 @@
     dex
     dosfstools
     e2fsprogs
+    ntfs3g
     git
     inetutils
     man-db
