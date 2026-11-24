@@ -21,6 +21,17 @@ let
     esac
     notify-send "Archive extracted" "$dest"
   '';
+
+  autopsyWrapped = pkgs.autopsy.overrideAttrs (old: {
+    nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ pkgs.makeWrapper ];
+    postFixup = (old.postFixup or "") + ''
+      sed -i 's/\r$//' $out/etc/autopsy.conf
+      wrapProgram $out/bin/autopsy \
+        --set LD_LIBRARY_PATH ${pkgs.sleuthkit}/lib \
+        --set _JAVA_OPTIONS "-Dawt.useSystemAAFontSettings=on -Dswing.aatext=true" \
+        --set _JAVA_AWT_WM_NONREPARENTING 1
+    '';
+  });
 in {
   imports = [ ./wireshark-profiles.nix ];
 
@@ -85,6 +96,7 @@ in {
       ripgrep
       tree
       ncdu
+      dc3dd
 
       jq
       yq
@@ -179,7 +191,7 @@ in {
 
       libguestfs-with-appliance
       sleuthkit
-      autopsy
+      autopsyWrapped
       testdisk
       foremost
       scalpel
@@ -221,6 +233,7 @@ in {
 
       yara
 
+      sqlite
       sqlitebrowser
 
       hashdeep
