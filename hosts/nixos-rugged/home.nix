@@ -1,6 +1,12 @@
 # hosts/nixos-rugged/home.nix
 
-{ config, pkgs, pkgs-unstable, lib, ... }:
+{
+  config,
+  pkgs,
+  pkgs-unstable,
+  lib,
+  ...
+}:
 let
   # KTH system-security course (s3k) — remove once the course is done.
   # s3k expects riscv64-unknown-elf-*, nixpkgs' embedded cross-toolchain only
@@ -16,10 +22,23 @@ let
       ln -sf "$f" "$out/bin/riscv64-unknown-elf-''${name#riscv64-none-elf-}"
     done
   '';
+
+  # OrcaSlicer bundles a webkit2gtk webview whose DMA-BUF renderer fails to
+  # allocate GBM buffers on the NVIDIA proprietary driver under Wayland
+  # ("Failed to create GBM buffer ...: Invalid argument"). Disabling the
+  # DMA-BUF renderer falls back to a working (software-composited) path.
+  orca-slicer-wrapped = pkgs.symlinkJoin {
+    name = "orca-slicer-wrapped";
+    paths = [ pkgs.orca-slicer ];
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    postBuild = ''
+      wrapProgram $out/bin/orca-slicer --set WEBKIT_DISABLE_DMABUF_RENDERER 1
+    '';
+  };
 in
 {
 
-  hyprland.enable  = true;
+  hyprland.enable = true;
   hyprland.battery = true;
 
   tmux.enable = true;
@@ -27,7 +46,7 @@ in
   programs.tui-do.enable = true;
 
   # Lid close does nothing
-  wayland.windowManager.hyprland.settings.bindl = lib.mkForce [];
+  wayland.windowManager.hyprland.settings.bindl = lib.mkForce [ ];
 
   # Enabled user specific configuration for gaming
   steam.enable = true;
@@ -50,7 +69,13 @@ in
   spotify.enable = true;
 
   python-dev.enable = true;
-  python-dev.packages = [ "requests" "numpy" "pandas" "matplotlib" ];
+  python-dev.packages = [
+    "requests"
+    "numpy"
+    "pandas"
+    "matplotlib"
+    "scipy"
+  ];
   rust.enable = true;
   c-cpp.enable = true;
   go.enable = true;
@@ -65,22 +90,26 @@ in
 
   tailscale.enable = true;
 
-  home.packages = with pkgs; [
-    tectonic
-    signal-desktop
-    ttyper
-    qbittorrent
-    claude-code
-    caligula
-    ticktick
-    vscode
-    calibre
-    ventoy-full
-    tea
-    readest
-    riscv64-unknown-elf-toolchain # KTH system-security course (s3k)
-    jellyfin-desktop
-  ] ++ [
+  home.packages =
+    with pkgs;
+    [
+      tectonic
+      signal-desktop
+      ttyper
+      qbittorrent
+      claude-code
+      caligula
+      ticktick
+      vscode
+      calibre
+      ventoy-full
+      tea
+      readest
+      riscv64-unknown-elf-toolchain # KTH system-security course (s3k)
+      jellyfin-desktop
+      orca-slicer-wrapped
+    ]
+    ++ [
       pkgs-unstable.protonmail-desktop
     ];
 
