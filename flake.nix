@@ -14,6 +14,7 @@
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    nixos-hardware.url = "github:NixOS/nixos-hardware/master";
     zen-browser = {
       url = "github:0xc000022070/zen-browser-flake";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -62,7 +63,10 @@
     in
     {
       nixosConfigurations = {
-        nixos-laptop = mkSystem { hostname = "nixos-laptop"; };
+        nixos-laptop = mkSystem {
+          hostname = "nixos-laptop";
+          extraModules = [ inputs.nixos-hardware.nixosModules.framework-amd-ai-300-series ];
+        };
 
         nixos-desktop = mkSystem { hostname = "nixos-desktop"; };
 

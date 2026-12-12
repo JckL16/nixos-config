@@ -13,14 +13,20 @@
   # GRUB theme (colors driven by variables.theme)
   grub.theme.enable = true;
 
-  # Fingerprint reader (06cb:00bd Synaptics Prometheus — built-in libfprint driver, no TOD needed)
+  # Fingerprint reader (27c6:609c Goodix match-on-chip — built-in libfprint driver, no TOD needed)
+  # Also enabled by default via the nixos-hardware framework-amd-ai-300-series module.
   services.fprintd.enable = true;
+
+  # Fingerprint is still used for login/lock, but not for sudo.
+  security.pam.services.sudo.fprintAuth = false;
 
   # TPM2 LUKS unlock (see docs/installation.md for one-time enrolment)
   tpm2Unlock.enable = true;
 
-  # Ryzen 3000 APU quirks
-  boot.kernelParams = [ "idle=nomwait" "iommu=soft" ];
+  # nixos-hardware's framework/amd module defaults power-profiles-daemon to
+  # enabled; disable it so it doesn't fight with TLP (used below for charge
+  # thresholds).
+  services.power-profiles-daemon.enable = false;
 
   # Hostname
   networking.hostName = "nixos-laptop";
@@ -44,34 +50,8 @@
 
 
   networking.firewall.allowedTCPPorts = [ 9090 53317 ];
-  # DHCP (67) and DNS (53) for NetworkManager hotspot clients; 53317 for LocalSend
-  networking.firewall.allowedUDPPorts = [ 53 67 53317 ];
-
-  # Declarative hotspot profile — autoconnect is always false so it never
-  # starts on boot. Toggle via `nmcli connection up Hotspot`.
-  # PSK is injected from /etc/NetworkManager/hotspot.env (not in the Nix store).
-  # Create that file manually: HOTSPOT_PSK=<password>
-  networking.networkmanager.ensureProfiles = {
-    environmentFiles = [ "/etc/NetworkManager/hotspot.env" ];
-    profiles."Hotspot" = {
-      connection = {
-        id             = "Hotspot";
-        type           = "wifi";
-        interface-name = "wlp1s0";
-        autoconnect    = "false";
-      };
-      wifi = {
-        mode = "ap";
-        ssid = "Jacks Laptop";
-      };
-      wifi-security = {
-        key-mgmt = "wpa-psk";
-        psk      = "$HOTSPOT_PSK";
-      };
-      ipv4.method = "shared";
-      ipv6.method = "ignore";
-    };
-  };
+  # 53317 for LocalSend
+  networking.firewall.allowedUDPPorts = [ 53317 ];
 
   # Battery charge thresholds — keeps battery between 80–90% when plugged in.
   # START=80 ensures the EC starts a charge cycle at 79%, so UPower reports
